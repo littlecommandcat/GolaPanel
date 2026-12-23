@@ -1,0 +1,114 @@
+:root {
+  --blurple: #5865f2;
+  --blurple-dark: #4752c4;
+  --text: #1e1f22;
+  --muted: #5c5e66;
+  color: var(--text);
+  background: #ffffff;
+  font-family: system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+}
+
+.card {
+  width: 100%;
+  max-width: 380px;
+  padding: 40px 32px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e3e5e8;
+  border-top: 4px solid var(--blurple);
+  border-radius: 12px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  color: var(--blurple);
+  font-size: 28px;
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  margin-top: 16px;
+  color: #b3261e;
+  font-size: 14px;
+}
+
+.button {
+  display: block;
+  margin-top: 24px;
+  padding: 12px 20px;
+  color: #ffffff;
+  background: var(--blurple);
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--blurple-dark);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--blurple);
+  outline-offset: 3px;
+}
+
+.user {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.user img {
+  border-radius: 50%;
+}
+
+.health {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.health::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #949ba4;
+  border-radius: 50%;
+}
+
+.health.online::before {
+  background: #23a55a;
+}
+
+.health.offline::before {
+  background: #da373c;
+}
