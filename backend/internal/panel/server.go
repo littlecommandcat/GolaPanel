@@ -34,7 +34,7 @@ func NewServer(cfg *config.ConfigStruct) *Server {
 	api.GET("/auth/discord/login", s.discordLogin)
 	api.GET("/auth/discord/callback", s.discordCallback)
 	api.GET("/auth/me", s.me)
-
+	api.GET("/dash/bots", s.bots)
 	return s
 }
 
