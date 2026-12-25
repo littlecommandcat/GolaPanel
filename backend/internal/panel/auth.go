@@ -95,6 +95,11 @@ func (s *Server) discordCallback(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/")
 }
 
+func (s *Server) logout(c *gin.Context) {
+	s.setCookie(c, sessionCookie, "", 0)
+	c.Status(http.StatusNoContent)
+}
+
 func (s *Server) me(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
 	token, err := c.Cookie(sessionCookie)

@@ -1,6 +1,7 @@
 package config
 
 import (
+	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -15,16 +16,23 @@ type ConfigStruct struct {
 	Port *int
 	Host *string
 
+	DiscordBotToken     string
 	DiscordClientID     string
 	DiscordClientSecret string
 	DiscordRedirectURL  string
 	SessionSecret       string
 	AdminIDs            []string
+	GolalinkURL         string
+	GolalinkAdminKey    string
+	GolalinkPassword    string
 }
 
-func createSecret() string {
+func createSecret() (string, error) {
 	b := make([]byte, 32)
-	return hex.EncodeToString(b)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
 }
 
 func LoadConfig() (*ConfigStruct, error) {
@@ -46,9 +54,12 @@ func LoadConfig() (*ConfigStruct, error) {
 		name   string
 		target *string
 	}{
+		{"DISCORD_BOT_TOKEN", &cfg.DiscordBotToken},
 		{"DISCORD_CLIENT_ID", &cfg.DiscordClientID},
 		{"DISCORD_CLIENT_SECRET", &cfg.DiscordClientSecret},
 		{"DISCORD_REDIRECT_URL", &cfg.DiscordRedirectURL},
+		{"GOLALINK_URL", &cfg.GolalinkURL},
+		{"GOLALINK_ADMIN_KEY", &cfg.GolalinkAdminKey},
 	}
 	var missing []string
 	for _, item := range required {
@@ -60,11 +71,23 @@ func LoadConfig() (*ConfigStruct, error) {
 	if len(missing) > 0 {
 		return nil, fmt.Errorf("missing environment variables: %s", strings.Join(missing, ", "))
 	}
+	if !strings.HasPrefix(cfg.GolalinkURL, "http") || !strings.HasSuffix(strings.TrimRight(cfg.GolalinkURL, "/"), "v4") {
+		return nil, fmt.Errorf("GOLALINK_URL must start as http/https end as /v4")
+	}
+	if cfg.GolalinkAdminKey == "" {
+		return nil, fmt.Errorf("GOLALINK_ADMIN_KEY couldn't be empty")
+	}
+	cfg.GolalinkPassword = strings.TrimSpace(os.Getenv("GOLALINK_PASSWORD"))
 	sessionSecret := os.Getenv("SESSION_SECRET")
 	if sessionSecret == "" {
-		sessionSecret = createSecret()
+		sessionSecret, err := createSecret()
+		if err != nil {
+			return nil, fmt.Errorf("SESSION_SECRET generation failed")
+		}
+		cfg.SessionSecret = sessionSecret
+	} else {
+		cfg.SessionSecret = sessionSecret
 	}
-	cfg.SessionSecret = sessionSecret
 	if len(cfg.SessionSecret) < 32 {
 		return nil, fmt.Errorf("SESSION_SECRET must be at least 32 characters")
 	}
@@ -76,8 +99,6 @@ func LoadConfig() (*ConfigStruct, error) {
 	return &cfg, nil
 }
 
-// parseAdmins reads a JSON array of Discord user IDs, quoted or not.
-// json.Number accepts both forms without losing precision on large IDs.
 func parseAdmins(raw string) ([]string, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {

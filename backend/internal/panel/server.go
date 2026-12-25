@@ -34,7 +34,16 @@ func NewServer(cfg *config.ConfigStruct) *Server {
 	api.GET("/auth/discord/login", s.discordLogin)
 	api.GET("/auth/discord/callback", s.discordCallback)
 	api.GET("/auth/me", s.me)
-	api.GET("/dash/bots", s.bots)
+	api.POST("/auth/logout", s.logout)
+
+	api.GET("/status", s.requireLogin, s.status)
+
+	dash := api.Group("/dash", s.requireLogin, s.requireAdmin)
+	dash.GET("/bots", s.bots)
+	dash.POST("/bots/:userId/disconnect", s.disconnectBot)
+	dash.GET("/suspensions", s.suspensions)
+	dash.PUT("/suspensions/:userId", s.suspendBot)
+	dash.DELETE("/suspensions/:userId", s.unsuspendBot)
 	return s
 }
 
