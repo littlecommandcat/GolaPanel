@@ -52,6 +52,18 @@ To open the dashboard, your Discord user ID must be listed in `ADMINS`. Other us
 
 For production, see the [deployment notes](frontend/README.md#deployment).
 
+## Docker
+
+Fill in `backend/.env` as described above, then run:
+
+```sh
+docker compose up -d
+```
+
+The panel is served on `http://localhost:5173`. When using another address, update `DISCORD_REDIRECT_URL` and the redirect in your Discord application to match. `GOLALINK_URL` must be reachable from inside the container, so `localhost` does not work there.
+
+Images for `linux/amd64` and `linux/arm64` are published to GitHub Container Registry on every push to `main` and every `v*` tag.
+
 ## License
 
 Licensed under the [GNU General Public License v3.0](LICENSE).

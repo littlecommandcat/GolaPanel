@@ -9,8 +9,8 @@
 ARG NODE_VERSION=26.13.1
 
 ################################################################################
-# Use node image for base image for all stages.
-FROM node:${NODE_VERSION}-alpine as base
+# Use node image for base image for the build stages.
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-alpine as base
 
 # Set working directory for all build stages.
 WORKDIR /usr/src/app
@@ -46,27 +46,13 @@ COPY . .
 RUN npm run build
 
 ################################################################################
-# Create a new stage to run the application with minimal runtime dependencies
-# where the necessary files are copied from the build stage.
-FROM base as final
+# Serve the built files with nginx, which also forwards /api to the backend.
+FROM nginx:stable-alpine AS final
 
-# Use production node environment by default.
-ENV NODE_ENV production
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /usr/src/app/dist /usr/share/nginx/html
 
-# Run the application as a non-root user.
-USER node
-
-# Copy package.json so that package manager commands can be used.
-COPY package.json .
-
-# Copy the production dependencies from the deps stage and also
-# the built application from the build stage into the image.
-COPY --from=deps /usr/src/app/node_modules ./node_modules
-COPY --from=build /usr/src/app/dist ./dist
-
+ENV BACKEND_URL=http://backend:8080
 
 # Expose the port that the application listens on.
 EXPOSE 5173
-
-# Run the application.
-CMD npm start
